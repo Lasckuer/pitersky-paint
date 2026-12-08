@@ -1,0 +1,37 @@
+name: "🎨 Предложить рисунки из видео"
+description: "Помоги пополнить архив: скинь ссылку на ролик и таймкоды (или готовые скриншоты 1080p)"
+title: "[Новое видео] "
+labels: ["new-drawings"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за помощь в пополнении архива **Питерский Paint**!
+        Можно просто указать ссылку и таймкоды — мы сами вырежем кадры в 1080p, либо сразу прикрепи готовые скриншоты (полный кадр 16:9 без интерфейса YouTube).
+  - type: input
+    id: video_url
+    attributes:
+      label: "Ссылка на ролик YouTube"
+      placeholder: "https://youtu.be/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: "Канал"
+      options:
+        - "Anton Vlasov"
+        - "Юлик (@JuliusSpeak)"
+        - "Другой (указать в описании)"
+    validations:
+      required: true
+  - type: textarea
+    id: drawings
+    attributes:
+      label: "Таймкоды, названия и теги рисунков"
+      description: "Укажи каждый готовый рисунок с новой строки. Можно также перетащить сюда скриншоты 1080p."
+      placeholder: |
+        - 12:34 — Название рисунка | теги: роботы, схема
+        - 28:10 — Ещё один рисунок | теги: классика, комикс
+    validations:
+      required: true

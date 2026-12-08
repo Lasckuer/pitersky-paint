@@ -3,6 +3,8 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -15,10 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  validate-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,16 +34,26 @@ jobs:
           node --check site/admin.js
           node --check site/admin-config.js
           node --check site/data/gallery-data.js
-          node -e "const fs=require('fs'); const isRemote=p=>/^https?:\/\//i.test(p||''); const d=JSON.parse(fs.readFileSync('site/data/gallery.json','utf8')); for (const v of d.videos) { if (!isRemote(v.thumbnail) && !fs.existsSync('site/'+v.thumbnail)) throw new Error('Missing '+v.thumbnail); for (const dr of v.drawings) { if (!isRemote(dr.image) && !fs.existsSync('site/'+dr.image)) throw new Error('Missing '+dr.image); } } console.log('Validated', d.videos.length, 'videos');"
+          node -e "const fs=require('fs'); const isRemote=p=>/^https?:\/\//i.test(p||''); const d=JSON.parse(fs.readFileSync('site/data/gallery.json','utf8')); if (!Array.isArray(d.videos)) throw new Error('videos must be array'); for (const v of d.videos) { if (!v.id || !v.title) throw new Error('video missing id/title'); if (!isRemote(v.thumbnail) && !fs.existsSync('site/'+v.thumbnail)) throw new Error('Missing '+v.thumbnail); for (const dr of v.drawings || []) { if (!dr.title || !dr.image) throw new Error('drawing missing title/image in '+v.id); if (!isRemote(dr.image) && !fs.existsSync('site/'+dr.image)) throw new Error('Missing '+dr.image); } } console.log('Validated', d.videos.length, 'videos');"
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
 
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "./site"
 
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

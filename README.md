@@ -8,14 +8,14 @@
 
 Галерея по роликам · Точные таймкоды YouTube · Поиск и теги · Две темы («Ночная студия» / «Холст Paint») · Автопоиск кадров на `yt-dlp` + `ffmpeg`
 
-[**Открыть сайт**](https://piterskypaint.lkserv.ru) · [**Быстрый старт**](#-быстрый-старт) · [**Возможности**](#-все-возможности) · [**Как добавить видео**](#-как-добавить-новые-видео) · [**Скрипты и структура**](#-все-cli-скрипты-и-структура-проекта) · [**Лицензия**](#-дисклеймер-и-лицензия)
+[**Открыть сайт**](https://piterskypaint.lkserv.ru) · [**Быстрый старт**](#-быстрый-старт) · [**Возможности**](#-все-возможности) · [**Добавить рисунки**](./CONTRIBUTING.md) · [**Скрипты и структура**](#-все-cli-скрипты-и-структура-проекта) · [**Лицензия**](#-дисклеймер-и-лицензия)
 
 [![Live Site](https://img.shields.io/badge/site-piterskypaint.lkserv.ru-e63946?style=flat-square)](https://piterskypaint.lkserv.ru)
 [![Deploy Pages](https://img.shields.io/github/actions/workflow/status/Lasckuer/pitersky-paint/pages.yml?style=flat-square&label=pages)](https://github.com/Lasckuer/pitersky-paint/actions/workflows/pages.yml)
 [![Quality](https://img.shields.io/badge/frames-Full%20HD%201080p-f5b82e?style=flat-square)](#-все-возможности)
 [![Zero Backend](https://img.shields.io/badge/backend-0%20%7C%20static%20site-7c4dff?style=flat-square)](#-быстрый-старт)
-[![Themes](https://img.shields.io/badge/themes-Dark%20%7C%20Light-1e293b?style=flat-square)](#-все-возможности)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
+[![Contribute](https://img.shields.io/badge/PRs%20%26%20Issues-welcome-16a34a?style=flat-square)](./CONTRIBUTING.md)
+[![License: All Rights Reserved](https://img.shields.io/badge/license-All%20Rights%20Reserved-1e293b?style=flat-square)](./LICENSE)
 
 <br />
 
@@ -63,7 +63,14 @@ npm run serve
 
 ---
 
-## 🎬 Как добавить новые видео
+## 🤝 Хочешь помочь пополнить архив?
+
+Любой желающий может предложить новые рисунки из роликов — **через GitHub Issues** (просто скинуть ссылку и таймкоды) или **через Pull Request**.  
+Подробная пошаговая инструкция — в [**CONTRIBUTING.md**](./CONTRIBUTING.md).
+
+---
+
+## 🎬 Как добавить новые видео (для владельца и контрибьюторов)
 
 > **Требования:** **Node.js 20+**
 
@@ -151,4 +158,4 @@ pitersky-paint/
 
 Неофициальный фанатский архив рисунков из роликов [**Антона Власова**](https://www.youtube.com/channel/UCb6mvPVS9hxJESNROQTnV4Q) и [**Юлика**](https://www.youtube.com/@JuliusSpeak). Все права на оригинальные видео и изображения принадлежат их авторам.
 
-- Лицензия кода и скриптов: **MIT** — [LICENSE](./LICENSE)
+- Лицензия кода и оформления сайта: **All Rights Reserved** (`Copyright (c) 2026 Lasckuer`) — [LICENSE](./LICENSE). Просмотр и добавление рисунков через Issues / Pull Requests приветствуются ([CONTRIBUTING.md](./CONTRIBUTING.md)), копирование и перевыкладывание кода/дизайна без разрешения владельца запрещено.

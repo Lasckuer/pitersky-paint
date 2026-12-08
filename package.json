@@ -2,7 +2,7 @@
   "name": "pitersky-paint",
   "version": "1.0.0",
   "description": "Фанатский архив рисунков Юлика и Антона Власова в 1080p с таймкодами, тегами, поиском и автопоиском кадров",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "repository": {
