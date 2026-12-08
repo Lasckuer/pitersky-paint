@@ -8,8 +8,9 @@
 
 Галерея по роликам · Точные таймкоды YouTube · Поиск и теги · Две темы («Ночная студия» / «Холст Paint») · Автопоиск кадров на `yt-dlp` + `ffmpeg`
 
-[**Быстрый старт**](#-быстрый-старт) · [**Возможности**](#-все-возможности) · [**Как добавить видео**](#-как-добавить-новые-видео) · [**Скрипты и структура**](#-все-cli-скрипты-и-структура-проекта) · [**Лицензия**](#-дисклеймер-и-лицензия)
+[**Открыть сайт**](https://piterskypaint.lkserv.ru) · [**Быстрый старт**](#-быстрый-старт) · [**Возможности**](#-все-возможности) · [**Как добавить видео**](#-как-добавить-новые-видео) · [**Скрипты и структура**](#-все-cli-скрипты-и-структура-проекта) · [**Лицензия**](#-дисклеймер-и-лицензия)
 
+[![Live Site](https://img.shields.io/badge/site-piterskypaint.lkserv.ru-e63946?style=flat-square)](https://piterskypaint.lkserv.ru)
 [![Deploy Pages](https://img.shields.io/github/actions/workflow/status/Lasckuer/pitersky-paint/pages.yml?style=flat-square&label=pages)](https://github.com/Lasckuer/pitersky-paint/actions/workflows/pages.yml)
 [![Quality](https://img.shields.io/badge/frames-Full%20HD%201080p-f5b82e?style=flat-square)](#-все-возможности)
 [![Zero Backend](https://img.shields.io/badge/backend-0%20%7C%20static%20site-7c4dff?style=flat-square)](#-быстрый-старт)
