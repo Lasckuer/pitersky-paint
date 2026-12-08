@@ -10,6 +10,7 @@
         localStorage.getItem('color-scheme') ?? 'light dark';
     } catch {}
   </script>
+  <meta name="robots" content="noindex, nofollow">
   <title>Админ-панель — Питерский Paint</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +20,32 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <header class="site-header">
+  <!-- Password lock screen (shown by default until unlocked) -->
+  <section id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
+    <form id="auth-form" class="auth-card">
+      <div class="auth-icon" aria-hidden="true">&#128274;</div>
+      <h1 id="auth-title" class="auth-title">Вход в админ-панель</h1>
+      <p id="auth-subtitle" class="auth-subtitle">Введи пароль администратора, чтобы открыть редактор.</p>
+
+      <div id="auth-unconfigured" class="auth-alert" hidden>
+        Пароль ещё не задан. Запусти в папке проекта команду <code>npm run set-password</code> и запушь обновлённый <code>site/admin-config.js</code> на GitHub.
+      </div>
+
+      <label class="field" id="auth-input-wrap">
+        <span>Пароль</span>
+        <input type="password" id="auth-password" autocomplete="current-password" required placeholder="••••••••">
+      </label>
+
+      <p id="auth-error" class="auth-error" role="alert" hidden></p>
+
+      <div class="auth-actions">
+        <button type="submit" class="btn btn-primary" id="auth-submit">Войти</button>
+        <a class="btn btn-ghost" href="index.html">&larr; На сайт</a>
+      </div>
+    </form>
+  </section>
+
+  <header id="admin-header" class="site-header" hidden>
     <div class="container header-inner">
       <div class="admin-brand-group">
         <a class="btn btn-ghost btn-sm" href="index.html">&larr; На сайт</a>
@@ -42,6 +68,9 @@
         <button type="button" class="btn btn-primary btn-sm" id="btn-publish-gh">
           Опубликовать на GitHub
         </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-logout" title="Заблокировать админ-панель">
+          Выйти
+        </button>
         <button type="button" class="btn btn-theme btn-sm" id="theme-toggle" aria-live="polite">
           <span class="theme-opt theme-to-dark">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z"/></svg>
@@ -54,7 +83,7 @@
     </div>
   </header>
 
-  <main class="container admin-layout">
+  <main id="admin-main" class="container admin-layout" hidden>
     <!-- Sidebar: Video list -->
     <aside class="admin-sidebar">
       <div class="sidebar-head">
@@ -245,6 +274,7 @@
     </div>
   </dialog>
 
+  <script src="admin-config.js"></script>
   <script src="data/gallery-data.js"></script>
   <script type="module" src="admin.js"></script>
 </body>

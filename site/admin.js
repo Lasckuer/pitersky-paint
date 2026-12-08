@@ -1,15 +1,28 @@
 const GH_STORAGE_KEY = 'piterpaint_gh_cfg';
+const AUTH_SESSION_KEY = 'piterpaint_admin_unlocked';
 
 const state = {
   data: null,
   selectedVideoId: null,
   dirty: false,
   localApiAvailable: false,
+  initialized: false,
   // Map of site-relative path (e.g. "assets/drawings/ID/file.jpg") -> { base64, previewUrl }
   pendingUploads: new Map(),
 };
 
 const els = {
+  authGate: document.getElementById('auth-gate'),
+  authForm: document.getElementById('auth-form'),
+  authSubtitle: document.getElementById('auth-subtitle'),
+  authUnconfigured: document.getElementById('auth-unconfigured'),
+  authInputWrap: document.getElementById('auth-input-wrap'),
+  authPassword: document.getElementById('auth-password'),
+  authError: document.getElementById('auth-error'),
+  authSubmit: document.getElementById('auth-submit'),
+  adminHeader: document.getElementById('admin-header'),
+  adminMain: document.getElementById('admin-main'),
+  btnLogout: document.getElementById('btn-logout'),
   dirtyBadge: document.getElementById('dirty-badge'),
   btnExport: document.getElementById('btn-export'),
   btnGhSettings: document.getElementById('btn-gh-settings'),
@@ -906,8 +919,94 @@ els.btnExport.addEventListener('click', () => {
   showToast('Файл gallery.json скачан', 'ok');
 });
 
+/* ---------- Password Auth Gate (PBKDF2-SHA256) ---------- */
+function getAuthConfig() {
+  const cfg = window.ADMIN_AUTH_CONFIG || {};
+  return {
+    iterations: Number(cfg.iterations) || 200000,
+    salt: String(cfg.salt || '').trim(),
+    hash: String(cfg.hash || '').trim().toLowerCase(),
+  };
+}
+
+function timingSafeHexEqual(a, b) {
+  if (a.length !== b.length || a.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function derivePbkdf2Hex(password, salt, iterations) {
+  if (!window.crypto?.subtle) {
+    throw new Error('Web Crypto доступен только на HTTPS или http://127.0.0.1 (запусти npm run serve)');
+  }
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' },
+    keyMaterial,
+    256
+  );
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function unlockWorkspace() {
+  els.authGate.hidden = true;
+  els.adminHeader.hidden = false;
+  els.adminMain.hidden = false;
+  if (!state.initialized) {
+    state.initialized = true;
+    await initWorkspace();
+  }
+}
+
+function lockWorkspace() {
+  try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch {}
+  els.adminHeader.hidden = true;
+  els.adminMain.hidden = true;
+  els.authGate.hidden = false;
+  els.authPassword.value = '';
+  els.authError.hidden = true;
+  els.authPassword.focus();
+}
+
+els.btnLogout.addEventListener('click', lockWorkspace);
+
+els.authForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cfg = getAuthConfig();
+  if (!cfg.salt || !cfg.hash) return;
+
+  els.authError.hidden = true;
+  els.authSubmit.disabled = true;
+  const orig = els.authSubmit.textContent;
+  els.authSubmit.textContent = 'Проверяем...';
+
+  try {
+    const derived = await derivePbkdf2Hex(els.authPassword.value, cfg.salt, cfg.iterations);
+    if (timingSafeHexEqual(derived, cfg.hash)) {
+      try { sessionStorage.setItem(AUTH_SESSION_KEY, cfg.hash); } catch {}
+      els.authPassword.value = '';
+      await unlockWorkspace();
+    } else {
+      await new Promise((r) => setTimeout(r, 600));
+      els.authError.textContent = 'Неверный пароль.';
+      els.authError.hidden = false;
+      els.authPassword.select();
+    }
+  } catch (err) {
+    els.authError.textContent = err.message;
+    els.authError.hidden = false;
+  } finally {
+    els.authSubmit.disabled = false;
+    els.authSubmit.textContent = orig;
+  }
+});
+
 /* ---------- Bootstrap ---------- */
-async function init() {
+async function initWorkspace() {
   await detectLocalApi();
   if (location.protocol !== 'file:') {
     try {
@@ -925,4 +1024,23 @@ async function init() {
   renderAll();
 }
 
-init();
+async function boot() {
+  const cfg = getAuthConfig();
+  if (!cfg.salt || !cfg.hash) {
+    els.authUnconfigured.hidden = false;
+    els.authInputWrap.hidden = true;
+    els.authSubmit.hidden = true;
+    els.authSubtitle.textContent = 'Доступ закрыт до установки пароля.';
+    return;
+  }
+
+  let savedSession = '';
+  try { savedSession = sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch {}
+  if (savedSession && timingSafeHexEqual(savedSession, cfg.hash)) {
+    await unlockWorkspace();
+  } else {
+    els.authPassword.focus();
+  }
+}
+
+boot();

@@ -939,16 +939,6 @@ a {
   margin: 0;
 }
 
-.footer-admin-link {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.footer-admin-link:hover {
-  text-decoration: underline;
-}
-
 /* ==========================================================================
    Native <dialog> Modals (Modern Web Guidance compliant)
    ========================================================================== */
