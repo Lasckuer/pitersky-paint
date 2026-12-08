@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>Админ-панель — Питерский Paint</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="admin-brand-group">
+        <a class="btn btn-ghost btn-sm" href="index.html">&larr; На сайт</a>
+        <div class="admin-title-wrap">
+          <span class="brand-title">Админ-панель</span>
+          <span class="dirty-badge" id="dirty-badge" hidden>Есть несохранённые изменения</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-export" title="Скачать gallery.json">
+          &#11015; JSON
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-gh-settings">
+          &#9881; GitHub
+        </button>
+        <button type="button" class="btn btn-local btn-sm" id="btn-save-local" hidden>
+          Сохранить локально
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-publish-gh">
+          Опубликовать на GitHub
+        </button>
+        <button type="button" class="btn btn-theme btn-sm" id="theme-toggle" aria-live="polite">
+          <span class="theme-opt theme-to-dark">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z"/></svg>
+          </span>
+          <span class="theme-opt theme-to-light">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 4.5V2m0 20v-2.5M4.5 12H2m20 0h-2.5M6.7 6.7 4.9 4.9m14.2 14.2-1.8-1.8M17.3 6.7l1.8-1.8M4.9 19.1l1.8-1.8M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-layout">
+    <!-- Sidebar: Video list -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-head">
+        <h2>Ролики <span class="count-pill" id="videos-count">0</span></h2>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-video">+ Видео</button>
+      </div>
+      <div class="video-list" id="video-list"></div>
+    </aside>
+
+    <!-- Main editor pane -->
+    <section class="admin-editor" id="admin-editor">
+      <div class="empty-state" id="no-video-selected">
+        <div class="empty-emoji" aria-hidden="true">🎬</div>
+        <h2>Выбери ролик слева</h2>
+        <p>Или добавь новый ролик кнопкой «+ Видео», чтобы загружать и редактировать рисунки.</p>
+      </div>
+
+      <div id="video-workspace" hidden>
+        <!-- Video metadata card -->
+        <section class="editor-panel video-meta-panel">
+          <div class="panel-head">
+            <h2>Настройки ролика</h2>
+            <div class="panel-head-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-move-vid-up" title="Поднять выше">&uarr;</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-move-vid-down" title="Опустить ниже">&darr;</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-delete-video">Удалить ролик</button>
+            </div>
+          </div>
+
+          <div class="video-meta-grid">
+            <div class="thumb-editor">
+              <img id="vid-thumb-preview" src="" alt="Превью ролика">
+              <label class="btn btn-ghost btn-sm thumb-upload-btn">
+                Заменить превью
+                <input type="file" id="vid-thumb-file" accept="image/jpeg,image/png,image/webp" hidden>
+              </label>
+            </div>
+
+            <div class="fields-grid">
+              <label class="field field-full">
+                <span>Название ролика</span>
+                <input type="text" id="vid-title" placeholder="Название видео на YouTube">
+              </label>
+              <label class="field">
+                <span>Ссылка на YouTube</span>
+                <input type="url" id="vid-url" placeholder="https://youtu.be/...">
+              </label>
+              <label class="field">
+                <span>Канал</span>
+                <input type="text" id="vid-channel" list="channel-presets" placeholder="Anton Vlasov">
+                <datalist id="channel-presets">
+                  <option value="Anton Vlasov"></option>
+                  <option value="Юлик"></option>
+                </datalist>
+              </label>
+              <label class="field">
+                <span>Дата выхода</span>
+                <input type="date" id="vid-date">
+              </label>
+              <label class="field">
+                <span>Длительность</span>
+                <input type="text" id="vid-duration" placeholder="48:52">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Drawings list editor -->
+        <section class="editor-panel drawings-panel">
+          <div class="panel-head">
+            <h2>Рисунки ролика <span class="count-pill" id="drawings-count">0</span></h2>
+            <label class="btn btn-primary btn-sm upload-label">
+              + Загрузить рисунок
+              <input type="file" id="add-drawing-files" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            </label>
+          </div>
+
+          <div class="dropzone" id="drawing-dropzone">
+            Перетащи сюда скриншоты рисунков (JPG / PNG / WebP) или нажми «+ Загрузить рисунок»
+          </div>
+
+          <div class="drawings-editor-list" id="drawings-editor-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Add Video Modal -->
+  <dialog id="add-video-dialog" class="modal modal-compact" closedby="any" aria-labelledby="add-video-title">
+    <form class="modal-shell" id="add-video-form">
+      <header class="modal-header">
+        <h1 id="add-video-title" class="modal-title">Добавить ролик</h1>
+        <button type="button" class="btn btn-icon" id="close-add-video" aria-label="Закрыть">&times;</button>
+      </header>
+      <div class="modal-body form-stack">
+        <label class="field">
+          <span>Ссылка на YouTube (или ID ролика) *</span>
+          <input type="text" id="new-vid-url" required placeholder="https://youtu.be/9u5tDrZuuek">
+        </label>
+        <label class="field">
+          <span>Название ролика *</span>
+          <input type="text" id="new-vid-title" required placeholder="Название видео">
+        </label>
+        <div class="fields-row">
+          <label class="field">
+            <span>Канал</span>
+            <input type="text" id="new-vid-channel" list="channel-presets" value="Anton Vlasov">
+          </label>
+          <label class="field">
+            <span>Дата</span>
+            <input type="date" id="new-vid-date">
+          </label>
+          <label class="field">
+            <span>Длительность</span>
+            <input type="text" id="new-vid-duration" placeholder="45:00">
+          </label>
+        </div>
+        <label class="field">
+          <span>Превью (опционально — иначе подтянется с YouTube)</span>
+          <input type="file" id="new-vid-thumb" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-add-video">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- GitHub Settings Modal -->
+  <dialog id="gh-dialog" class="modal modal-compact" closedby="any" aria-labelledby="gh-dialog-title">
+    <form class="modal-shell" id="gh-form">
+      <header class="modal-header">
+        <h1 id="gh-dialog-title" class="modal-title">Публикация в GitHub</h1>
+        <button type="button" class="btn btn-icon" id="close-gh-dialog" aria-label="Закрыть">&times;</button>
+      </header>
+      <div class="modal-body form-stack">
+        <p class="help-note">
+          Токен хранится <strong>только в твоём браузере</strong> (<code>localStorage</code>) и нужен, чтобы кнопка «Опубликовать на GitHub» могла коммитить картинки и правки прямо с сайта.
+          Создай <strong>Fine-grained Personal Access Token</strong> на
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub &rarr; Tokens</a>
+          с доступом только к <code>pitersky-paint</code> и правом <code>Contents: Read and write</code>.
+        </p>
+        <div class="fields-row">
+          <label class="field">
+            <span>Владелец</span>
+            <input type="text" id="gh-owner" required value="Lasckuer">
+          </label>
+          <label class="field">
+            <span>Репозиторий</span>
+            <input type="text" id="gh-repo" required value="pitersky-paint">
+          </label>
+          <label class="field">
+            <span>Ветка</span>
+            <input type="text" id="gh-branch" required value="main">
+          </label>
+        </div>
+        <label class="field">
+          <span>GitHub Personal Access Token</span>
+          <input type="password" id="gh-token" autocomplete="off" placeholder="github_pat_...">
+        </label>
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-danger-ghost" id="btn-clear-token">Очистить токен</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" id="cancel-gh-dialog">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm Delete Modal -->
+  <dialog id="confirm-dialog" class="modal modal-xs" closedby="any" aria-labelledby="confirm-title">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <h1 id="confirm-title" class="modal-title">Подтверди удаление</h1>
+      </header>
+      <div class="modal-body form-stack">
+        <p id="confirm-text" class="help-note"></p>
+        <form method="dialog" class="dialog-footer">
+          <button value="cancel" class="btn btn-ghost" autofocus>Отмена</button>
+          <button value="confirm" class="btn btn-danger">Удалить</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="data/gallery-data.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

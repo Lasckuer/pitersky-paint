@@ -1,9 +1,19 @@
 window.GALLERY_DATA = {
   "meta": {
     "siteTitle": "Питерский Paint",
-    "subtitle": "Архив великих шедевров Антона Власова и Юлика",
+    "subtitle": "Архив великих шедевров Юлика и Антона Власова",
     "channelName": "Anton Vlasov",
     "channelUrl": "https://www.youtube.com/channel/UCb6mvPVS9hxJESNROQTnV4Q",
+    "channels": [
+      {
+        "name": "Антон Власов",
+        "url": "https://www.youtube.com/channel/UCb6mvPVS9hxJESNROQTnV4Q"
+      },
+      {
+        "name": "Юлик",
+        "url": "https://www.youtube.com/@JuliusSpeak"
+      }
+    ],
     "updatedAt": "2026-12-09"
   },
   "videos": [

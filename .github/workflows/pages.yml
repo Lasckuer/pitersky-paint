@@ -32,8 +32,9 @@ jobs:
       - name: Validate gallery data and scripts
         run: |
           node --check site/app.js
+          node --check site/admin.js
           node --check site/data/gallery-data.js
-          node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync('site/data/gallery.json','utf8')); for (const v of d.videos) { if (!fs.existsSync('site/'+v.thumbnail)) throw new Error('Missing '+v.thumbnail); for (const dr of v.drawings) { if (!fs.existsSync('site/'+dr.image)) throw new Error('Missing '+dr.image); } } console.log('Validated', d.videos.length, 'videos');"
+          node -e "const fs=require('fs'); const isRemote=p=>/^https?:\/\//i.test(p||''); const d=JSON.parse(fs.readFileSync('site/data/gallery.json','utf8')); for (const v of d.videos) { if (!isRemote(v.thumbnail) && !fs.existsSync('site/'+v.thumbnail)) throw new Error('Missing '+v.thumbnail); for (const dr of v.drawings) { if (!isRemote(dr.image) && !fs.existsSync('site/'+dr.image)) throw new Error('Missing '+dr.image); } } console.log('Validated', d.videos.length, 'videos');"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
