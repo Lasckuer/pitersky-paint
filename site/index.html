@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>Питерский Paint — Архив рисунков Юлика и Антона Власова</title>
+  <meta name="description" content="Коллекция всех готовых рисунков Юлика и Антона Власова из роликов с таймкодами, тегами и поиском.">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="brand-reset">
+        <span class="paint-dots" aria-hidden="true">
+          <i style="--dot:#18181f"></i>
+          <i style="--dot:#e63946"></i>
+          <i style="--dot:#f5b82e"></i>
+          <i style="--dot:#2ec4b6"></i>
+          <i style="--dot:#7c4dff"></i>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Питерский Paint</span>
+          <span class="brand-sub">Архив шедевров питерской тусы</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-yt-channel" id="channel-link" href="https://www.youtube.com/channel/UCb6mvPVS9hxJESNROQTnV4Q" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.4-1.9.5-3.9.5-5.8s-.1-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+          <span>Канал</span>
+        </a>
+
+        <button type="button" class="btn btn-theme" id="theme-toggle" aria-live="polite">
+          <span class="theme-opt theme-to-dark">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z"/></svg>
+            <span class="theme-label">Ночная студия</span>
+          </span>
+          <span class="theme-opt theme-to-light">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 4.5V2m0 20v-2.5M4.5 12H2m20 0h-2.5M6.7 6.7 4.9 4.9m14.2 14.2-1.8-1.8M17.3 6.7l1.8-1.8M4.9 19.1l1.8-1.8M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="theme-label">Холст Paint</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="hero-kicker">Питерская туса &bull; Архив рисунков 1080p</p>
+        <h1 class="hero-title">Все шедевры <span class="accent-paint">Юлика и Антона Власова</span> в одном месте</h1>
+      </div>
+      <div class="hero-stats" aria-label="Статистика архива">
+        <div class="stat-pill">
+          <span class="stat-num" id="stat-videos">0</span>
+          <span class="stat-lbl">роликов</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="stat-drawings">0</span>
+          <span class="stat-lbl">рисунков</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="stat-tags">0</span>
+          <span class="stat-lbl">тегов</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Поиск и фильтры">
+      <div class="toolbar-top">
+        <label class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Поиск по названию, описанию, ролику или тегу (например: робокоп, жижик, касса)..."
+            autocomplete="off"
+          >
+          <button type="button" id="search-clear" class="search-clear" hidden aria-label="Очистить поиск">&times;</button>
+        </label>
+
+        <div class="view-switch" role="group" aria-label="Режим отображения">
+          <button type="button" class="view-btn is-active" data-view="videos" aria-pressed="true">
+            По видео
+          </button>
+          <button type="button" class="view-btn" data-view="drawings" aria-pressed="false">
+            Все рисунки
+          </button>
+        </div>
+      </div>
+
+      <div class="tags-bar">
+        <div class="tags-list" id="tags-list" aria-label="Фильтр по тегам"></div>
+        <button type="button" class="btn-reset-filters" id="reset-filters" hidden>Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <p id="results-summary" class="results-summary" aria-live="polite"></p>
+    </div>
+
+    <section id="content-grid" class="grid grid-videos" aria-live="polite"></section>
+
+    <section id="empty-state" class="empty-state" hidden>
+      <div class="empty-emoji" aria-hidden="true">🎨</div>
+      <h2>Ничего не нашлось</h2>
+      <p>Попробуй другой запрос или сбрось выбранные теги.</p>
+      <button type="button" class="btn btn-primary" id="empty-reset">Показать всё</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Питерский Paint &bull; Фанатский архив рисунков в Paint. Все права на ролики принадлежат авторам.</p>
+      <p class="footer-hint">Совет: клик по таймкоду открывает YouTube прямо на нужной секунде.</p>
+    </div>
+  </footer>
+
+  <!-- Video gallery modal -->
+  <dialog id="video-dialog" class="modal modal-video" closedby="any" aria-labelledby="video-dialog-title">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <div class="modal-header-main">
+          <div class="modal-meta-row" id="video-dialog-meta"></div>
+          <h1 id="video-dialog-title" class="modal-title"></h1>
+        </div>
+        <div class="modal-header-actions">
+          <a id="video-dialog-yt" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.4-1.9.5-3.9.5-5.8s-.1-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+            <span>Смотреть ролик</span>
+          </a>
+          <form method="dialog">
+            <button type="submit" class="btn btn-icon" autofocus aria-label="Закрыть галерею видео">&times;</button>
+          </form>
+        </div>
+      </header>
+      <div class="modal-body">
+        <div id="video-dialog-grid" class="grid grid-drawings"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Fullscreen drawing lightbox modal -->
+  <dialog id="lightbox-dialog" class="modal modal-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-shell">
+      <header class="lightbox-topbar">
+        <div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
+        <div class="lightbox-top-actions">
+          <a id="lightbox-download" class="btn btn-ghost btn-sm" href="#" download>
+            Скачать 1080p
+          </a>
+          <a id="lightbox-yt" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            <span id="lightbox-yt-text">Открыть на 00:00</span>
+          </a>
+          <form method="dialog">
+            <button type="submit" class="btn btn-icon" autofocus aria-label="Закрыть просмотр">&times;</button>
+          </form>
+        </div>
+      </header>
+
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Предыдущий рисунок">&#8249;</button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="">
+        </figure>
+        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Следующий рисунок">&#8250;</button>
+      </div>
+
+      <footer class="lightbox-info">
+        <div class="lightbox-info-head">
+          <h1 id="lightbox-title" class="lightbox-title"></h1>
+          <span id="lightbox-video-name" class="lightbox-video-name"></span>
+        </div>
+        <p id="lightbox-desc" class="lightbox-desc"></p>
+        <div id="lightbox-tags" class="card-tags"></div>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="data/gallery-data.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
