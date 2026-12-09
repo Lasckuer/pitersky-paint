@@ -111,6 +111,9 @@ npm run serve
 | `node scripts/setup-tools.mjs` | Скачать `tools/yt-dlp.exe` и проверить `ffmpeg-static` |
 | `node scripts/fetch-videos.mjs <url...>` | Скачать 360p видео без звука, превью, `.info.json` и русские субтитры `.vtt` |
 | `node scripts/scan-paint.mjs [id...]` | Двухэтапный детектор сцен Paint (ключевые кадры → 1 fps уточнение + контакт-листы) |
+| `node scripts/list-channels.mjs [limit]` | Выгрузить список последних роликов с каналов Антона Власова и Юлика в `work/catalog.json` |
+| `node scripts/discover-paint.mjs` | Быстрый автопоиск роликов с Paint по YouTube Storyboards (без скачивания видео!) |
+| `node scripts/batch-extract.mjs` | Массовая вырезка финальных 1080p-кадров по найденным сценам Paint |
 | `node scripts/extract-hd.mjs <id> <sec...>` | Точечно вырезать Full HD 1080p скриншоты по таймкодам прямо из потока |
 | `node scripts/dump-meta.mjs` | Вывести краткие метаданные всех скачанных роликов |
 | `node scripts/check-subs.mjs` | Найти упоминания рисунков и контекст в русских субтитрах |
