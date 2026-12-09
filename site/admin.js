@@ -9,6 +9,8 @@ const state = {
   initialized: false,
   // Map of site-relative path (e.g. "assets/drawings/ID/file.jpg") -> { base64, previewUrl }
   pendingUploads: new Map(),
+  // Set of site-relative asset paths to remove from disk / GitHub on save
+  pendingDeletions: new Set(),
 };
 
 const els = {
@@ -368,9 +370,14 @@ function renderDrawings(video) {
       if (!file) return;
       const { base64, previewUrl } = await fileToBase64(file);
       const ext = extFromFile(file);
+      const oldPath = drawing.image;
       const targetPath = drawing.image && drawing.image.startsWith('assets/drawings/')
         ? drawing.image.replace(/\.[a-z0-9]+$/i, `.${ext}`)
         : `assets/drawings/${video.id}/${video.id}_${Date.now()}.${ext}`;
+      if (oldPath && oldPath !== targetPath && oldPath.startsWith('assets/')) {
+        state.pendingDeletions.add(oldPath);
+      }
+      state.pendingDeletions.delete(targetPath);
       drawing.image = targetPath;
       state.pendingUploads.set(targetPath, { base64, previewUrl });
       markDirty(true);
@@ -410,6 +417,9 @@ function renderDrawings(video) {
     delBtn.addEventListener('click', async () => {
       const ok = await confirmAction(`Удалить рисунок «${drawing.title || 'Без названия'}»?`);
       if (!ok) return;
+      if (drawing.image && drawing.image.startsWith('assets/')) {
+        state.pendingDeletions.add(drawing.image);
+      }
       state.pendingUploads.delete(drawing.image);
       video.drawings.splice(index, 1);
       markDirty(true);
@@ -669,6 +679,16 @@ els.btnDeleteVideo.addEventListener('click', async () => {
   const ok = await confirmAction(`Удалить ролик «${v.title}» и все его рисунки (${v.drawings.length}) из архива?`);
   if (!ok) return;
   const idx = state.data.videos.indexOf(v);
+  if (v.thumbnail && v.thumbnail.startsWith('assets/')) {
+    state.pendingDeletions.add(v.thumbnail);
+  }
+  for (const d of v.drawings || []) {
+    if (d.image && d.image.startsWith('assets/')) {
+      state.pendingDeletions.add(d.image);
+    }
+    state.pendingUploads.delete(d.image);
+  }
+  state.pendingUploads.delete(v.thumbnail);
   state.data.videos.splice(idx, 1);
   state.selectedVideoId = state.data.videos[0]?.id ?? null;
   markDirty(true);
@@ -767,22 +787,37 @@ async function detectLocalApi() {
   } catch {}
 }
 
+function getEffectiveDeletions() {
+  const referenced = new Set();
+  for (const v of state.data.videos) {
+    if (v.thumbnail) referenced.add(v.thumbnail);
+    for (const d of v.drawings || []) {
+      if (d.image) referenced.add(d.image);
+    }
+  }
+  return [...state.pendingDeletions].filter(
+    (p) => p.startsWith('assets/') && !referenced.has(p) && !state.pendingUploads.has(p)
+  );
+}
+
 els.btnSaveLocal.addEventListener('click', async () => {
   els.btnSaveLocal.disabled = true;
   try {
     state.data.meta.updatedAt = new Date().toISOString().slice(0, 10);
     const uploads = [...state.pendingUploads.entries()].map(([path, { base64 }]) => ({ path, base64 }));
+    const deletions = getEffectiveDeletions();
     const res = await fetch('/api/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gallery: state.data, uploads }),
+      body: JSON.stringify({ gallery: state.data, uploads, deletions }),
     });
     const out = await res.json();
     if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
     state.pendingUploads.clear();
+    state.pendingDeletions.clear();
     markDirty(false);
     renderAll();
-    showToast(`Сохранено локально (файлов загружено: ${out.savedUploads})`, 'ok');
+    showToast(`Сохранено локально (загружено: ${out.savedUploads}, удалено: ${deletions.length})`, 'ok');
   } catch (err) {
     showToast(`Ошибка локального сохранения: ${escapeHtml(err.message)}`, 'err', 6000);
   } finally {
@@ -850,6 +885,24 @@ els.btnPublishGh.addEventListener('click', async () => {
       });
     }
 
+    // 2.5 Remove deleted local asset files if they exist in repo
+    const deletions = getEffectiveDeletions();
+    if (deletions.length > 0) {
+      const fullTree = await ghApi(cfg, `/git/trees/${baseTreeSha}?recursive=1`);
+      const existingPaths = new Set((fullTree.tree || []).map((t) => t.path));
+      for (const relPath of deletions) {
+        const repoPath = `site/${relPath.replace(/^\/+/, '')}`;
+        if (existingPaths.has(repoPath)) {
+          treeEntries.push({
+            path: repoPath,
+            mode: '100644',
+            type: 'blob',
+            sha: null,
+          });
+        }
+      }
+    }
+
     // 3. Upload gallery.json and gallery-data.js
     const [jsonBlob, jsBlob] = await Promise.all([
       ghApi(cfg, '/git/blobs', {
@@ -890,6 +943,7 @@ els.btnPublishGh.addEventListener('click', async () => {
     });
 
     state.pendingUploads.clear();
+    state.pendingDeletions.clear();
     markDirty(false);
     renderAll();
 

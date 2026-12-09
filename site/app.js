@@ -549,11 +549,17 @@ for (const btn of els.viewButtons) {
 
 /* ---------- Bootstrap ---------- */
 async function init() {
-  if (window.GALLERY_DATA) {
+  if (location.protocol !== 'file:') {
+    try {
+      const res = await fetch(`data/gallery.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) state.data = await res.json();
+    } catch {}
+  }
+  if (!state.data && window.GALLERY_DATA) {
     state.data = window.GALLERY_DATA;
-  } else {
-    const res = await fetch('data/gallery.json');
-    state.data = await res.json();
+  }
+  if (!state.data) {
+    state.data = { meta: {}, videos: [] };
   }
   renderStats();
   renderAll();
