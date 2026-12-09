@@ -33,16 +33,12 @@
           "timestamp": 1149,
           "timestampText": "19:09",
           "image": "assets/drawings/9u5tDrZuuek/9u5tDrZuuek_19m09s.jpg",
-          "tags": ["комикс", "флешбэк", "персонажи", "виктор"]
-        },
-        {
-          "id": "9u5tDrZuuek-1162",
-          "title": "Лев и Крот (начало всех рисунков)",
-          "description": "Легендарная классика из старого ролика в Windows 10 Paint — рыжий лев и крот в чёрных очках с золотой монетой. Именно в этот момент Юлик и Антон попросили зрителей вырезать и собрать все их рисунки.",
-          "timestamp": 1162,
-          "timestampText": "19:22",
-          "image": "assets/drawings/9u5tDrZuuek/9u5tDrZuuek_19m22s.jpg",
-          "tags": ["классика", "флешбэк", "животные", "лор"]
+          "tags": [
+            "комикс",
+            "флешбэк",
+            "персонажи",
+            "виктор"
+          ]
         },
         {
           "id": "9u5tDrZuuek-1300",
@@ -51,7 +47,13 @@
           "timestamp": 1300,
           "timestampText": "21:40",
           "image": "assets/drawings/9u5tDrZuuek/9u5tDrZuuek_21m40s.jpg",
-          "tags": ["чижик", "касса", "роботы", "схема", "охрана"]
+          "tags": [
+            "чижик",
+            "касса",
+            "роботы",
+            "схема",
+            "охрана"
+          ]
         },
         {
           "id": "9u5tDrZuuek-2635",
@@ -60,7 +62,12 @@
           "timestamp": 2635,
           "timestampText": "43:55",
           "image": "assets/drawings/9u5tDrZuuek/9u5tDrZuuek_43m55s.jpg",
-          "tags": ["чижик", "ребрендинг", "фотожаба", "жижик"]
+          "tags": [
+            "чижик",
+            "ребрендинг",
+            "фотожаба",
+            "жижик"
+          ]
         }
       ]
     },
@@ -80,7 +87,13 @@
           "timestamp": 1867,
           "timestampText": "31:07",
           "image": "assets/drawings/p_1mah-yJac/p_1mah-yJac_31m07s.jpg",
-          "tags": ["пятёрочка", "роботы", "робокоп", "охрана", "персонажи"]
+          "tags": [
+            "пятёрочка",
+            "роботы",
+            "робокоп",
+            "охрана",
+            "персонажи"
+          ]
         }
       ]
     }
